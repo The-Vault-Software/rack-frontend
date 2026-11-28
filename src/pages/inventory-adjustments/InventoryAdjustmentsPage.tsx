@@ -1,9 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ClipboardList, History, Plus } from 'lucide-react';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { cn } from '../../lib/utils';
-import Modal from '../../components/ui/Modal';
-import AdjustmentForm from './components/AdjustmentForm';
 import AdjustmentList from './components/AdjustmentList';
 
 const tabButtonBaseClass = 'group inline-flex items-center py-4 px-1 border-b-2 font-medium transition-colors duration-200 cursor-pointer';
@@ -12,7 +11,9 @@ const tabButtonInactiveClass = 'border-transparent text-gray-500 hover:text-gray
 
 export default function InventoryAdjustmentsPage() {
   const [activeTab, setActiveTab] = useState<'new' | 'history'>('history');
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  // Adjustments open on their own page now, not in a modal.
+  const navigate = useNavigate();
+  const openNewAdjustment = () => navigate('/adjustments/new');
   const isMobile = useMediaQuery('(max-width: 768px)');
 
   return (
@@ -21,7 +22,7 @@ export default function InventoryAdjustmentsPage() {
         {!isMobile && <h1 className="text-2xl font-bold text-gray-900">Ajustes de Inventario</h1>}
         {!isMobile && (
           <button
-            onClick={() => setIsFormModalOpen(true)}
+            onClick={openNewAdjustment}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
           >
             <Plus className="h-4 w-4" />
@@ -36,7 +37,7 @@ export default function InventoryAdjustmentsPage() {
       )}>
         <nav className={cn('-mb-px flex', isMobile ? 'justify-around w-full' : 'space-x-8')} aria-label="Tabs">
           <button
-            onClick={() => setActiveTab('new')}
+            onClick={openNewAdjustment}
             className={cn(
               activeTab === 'new' ? tabButtonActiveClass : tabButtonInactiveClass,
               tabButtonBaseClass,
@@ -79,10 +80,10 @@ export default function InventoryAdjustmentsPage() {
             </div>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Crear Ajuste de Inventario</h2>
             <p className="text-sm text-gray-500 max-w-sm mb-6">
-              Registra ajustes manuales, cargas iniciales, correcciones por conteo, mermas y traslados entre sucursales.
+              Cuenta lo que hay en tienda y compáralo con el sistema, o registra mermas, entradas y traslados.
             </p>
             <button
-              onClick={() => setIsFormModalOpen(true)}
+              onClick={openNewAdjustment}
               className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
             >
               <Plus className="h-5 w-5" />
@@ -93,14 +94,6 @@ export default function InventoryAdjustmentsPage() {
         {activeTab === 'history' && <AdjustmentList />}
       </div>
 
-      <Modal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        title="Nuevo Ajuste de Inventario"
-        maxWidth="max-w-2xl"
-      >
-        <AdjustmentForm onSuccess={() => setIsFormModalOpen(false)} />
-      </Modal>
     </div>
   );
 }

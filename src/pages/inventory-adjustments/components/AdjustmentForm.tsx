@@ -263,7 +263,13 @@ export default function AdjustmentForm({ onSuccess }: AdjustmentFormProps) {
   const queryClient = useQueryClient();
 
   const { data: products } = useQuery(v1ProductListOptions());
-  const { data: stockData } = useQuery(v1ProductBranchStockListOptions());
+  // Stock of the selected branch: without branch_id the endpoint falls back
+  // to the user's first branch and showed another branch's numbers.
+  const { data: stockData } = useQuery({
+    // @ts-expect-error - the schema does not declare branch_id, the endpoint reads it
+    ...v1ProductBranchStockListOptions({ query: { branch_id: selectedBranch?.id } }),
+    enabled: !!selectedBranch?.id,
+  });
   const { data: measurementUnits } = useQuery(v1MeasurementListOptions());
 
   const stockMap = useMemo<Record<string, string>>(() => {
