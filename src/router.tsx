@@ -17,6 +17,7 @@ import AnalyticsPage from './pages/analytics/AnalyticsPage';
 import PrintSalePage from './pages/print/PrintSalePage';
 import PrintAccountPage from './pages/print/PrintAccountPage';
 import InventoryAdjustmentsPage from './pages/inventory-adjustments/InventoryAdjustmentsPage';
+import NewAdjustmentPage from './pages/inventory-adjustments/NewAdjustmentPage';
 import { SuperUserLayout } from './components/layouts/SuperUserLayout';
 import LicenseAdminPage from './pages/admin/LicenseAdminPage';
 
@@ -125,6 +126,10 @@ export const routes: RouteObject[] = [
                     {
                         path: '/adjustments',
                         element: <InventoryAdjustmentsPage />
+                    },
+                    {
+                        path: '/adjustments/new',
+                        element: <NewAdjustmentPage />
                     },
                     {
                         path: '/',
