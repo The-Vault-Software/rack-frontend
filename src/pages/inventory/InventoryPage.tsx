@@ -31,6 +31,7 @@ import MobileCategoryList from '../../components/inventory/MobileCategoryList';
 import MobileUnitList from '../../components/inventory/MobileUnitList';
 import { AlertTriangle, TrendingUp, DollarSign, Anchor } from 'lucide-react';
 import Tooltip from '../../components/ui/Tooltip';
+import { matchesSearch } from '../../lib/search';
 import SimpleTooltip from '../../components/ui/SimpleTooltip';
 
 export default function InventoryPage() {
@@ -111,11 +112,14 @@ export default function InventoryPage() {
   const products = useMemo(() => {
     let data = Array.isArray(productsData) ? productsData : [];
     
-    if (searchTerm) {
-      const lowerSearch = searchTerm.toLowerCase();
-      data = data.filter(p => 
-        p.name.toLowerCase().includes(lowerSearch) || 
-        (p.sku && p.sku.toLowerCase().includes(lowerSearch))
+    if (searchTerm.trim()) {
+      // Search by name, SKU and category name: "caramelos" lists the products
+      // of the Caramelos category even when their names don't say so.
+      const categoryNames = new Map(
+        (Array.isArray(categoriesData) ? categoriesData : []).map((c: Category) => [c.id, c.name])
+      );
+      data = data.filter(p =>
+        matchesSearch(searchTerm, p.name, p.sku, p.category ? categoryNames.get(p.category) : null)
       );
     }
     
@@ -128,18 +132,18 @@ export default function InventoryPage() {
     }
     
     return data;
-  }, [productsData, searchTerm, filterCategory, filterUnit]);
+  }, [productsData, categoriesData, searchTerm, filterCategory, filterUnit]);
 
   const categories = useMemo(() => {
     const data = Array.isArray(categoriesData) ? categoriesData : [];
     if (!searchTerm) return data;
-    return data.filter(c => c.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    return data.filter(c => matchesSearch(searchTerm, c.name));
   }, [categoriesData, searchTerm]);
 
   const units = useMemo(() => {
     const data = Array.isArray(unitsData) ? unitsData : [];
     if (!searchTerm) return data;
-    return data.filter(u => u.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    return data.filter(u => matchesSearch(searchTerm, u.name));
   }, [unitsData, searchTerm]);
 
   const inventoryStats = useMemo(() => {
@@ -366,7 +370,7 @@ export default function InventoryPage() {
           <input
             type="text"
             className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            placeholder={`Buscar por ${activeTab === 'products' ? 'nombre o SKU' : 'nombre'} en ${activeTab === 'products' ? 'productos' : activeTab === 'categories' ? 'categorías' : 'unidades'}...`}
+            placeholder={`Buscar por ${activeTab === 'products' ? 'nombre, SKU o categoría' : 'nombre'} en ${activeTab === 'products' ? 'productos' : activeTab === 'categories' ? 'categorías' : 'unidades'}...`}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
