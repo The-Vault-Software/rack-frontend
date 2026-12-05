@@ -131,7 +131,7 @@ export default function AccountsAnalytics() {
       {analyticsData && (
         <>
           {/* Main Balance Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
             <BalanceCard 
               title="Cuentas por Cobrar"
               subtitle={`${analyticsData.countReceivable} pendientes`}
@@ -150,12 +150,12 @@ export default function AccountsAnalytics() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Pie Chart: Payment Status */}
-            <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <div className="bg-white p-4 md:p-8 rounded-3xl border border-gray-100 shadow-sm">
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-gray-900">Estado de Pagos</h3>
                 <p className="text-sm text-gray-500">Distribución de estados en la muestra</p>
               </div>
-              <div className="h-[300px] w-full">
+              <div className="h-[240px] md:h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -186,7 +186,7 @@ export default function AccountsAnalytics() {
                 <h3 className="text-xl font-bold text-gray-900">Balance de Deuda</h3>
                 <p className="text-sm text-gray-500">Comparativa Receivable vs Payable</p>
               </div>
-              <div className="h-[300px] w-full">
+              <div className="h-[240px] md:h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={analyticsData.comparisonData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
@@ -238,19 +238,19 @@ function BalanceCard({ title, subtitle, amount, icon: Icon, variant }: BalanceCa
   }[variant as 'blue' | 'red'];
 
   return (
-    <div className={`relative overflow-hidden group p-8 rounded-[2.5rem] border ${styles.border} ${styles.bg} transition-all duration-500 hover:scale-[1.02] hover:shadow-xl`}>
-      <div className="relative z-10 flex items-center gap-6">
-        <div className={`p-5 rounded-2xl shadow-lg shadow-black/5 ${styles.iconBg}`}>
-          <Icon className="h-8 w-8 text-white" />
+    <div className={`relative overflow-hidden group p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border ${styles.border} ${styles.bg} transition-all duration-500 hover:scale-[1.02] hover:shadow-xl`}>
+      <div className="relative z-10 flex items-center gap-4 md:gap-6">
+        <div className={`p-3 md:p-5 rounded-2xl shadow-lg shadow-black/5 ${styles.iconBg}`}>
+          <Icon className="h-6 w-6 md:h-8 md:w-8 text-white" />
         </div>
         <div>
-          <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">{title}</p>
+          <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest">{title}</p>
           <div className="flex items-baseline gap-2 mt-1">
-            <h4 className="text-4xl font-extrabold text-gray-900 tracking-tight">
+            <h4 className="text-2xl md:text-4xl font-extrabold text-gray-900 tracking-tight tabular-nums">
               ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </h4>
           </div>
-          <p className={`text-sm font-semibold mt-2 ${styles.text}`}>
+          <p className={`text-sm font-semibold mt-1 md:mt-2 ${styles.text}`}>
             {subtitle}
           </p>
         </div>

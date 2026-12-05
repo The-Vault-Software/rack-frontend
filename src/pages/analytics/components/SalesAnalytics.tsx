@@ -125,9 +125,10 @@ export default function SalesAnalytics() {
 
       {analyticsData && (
         <>
-          {/* KPI Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* KPI Cards: 2 compact columns on a phone, revenue across both. */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-6">
             <StatCard 
+              wide
               title="Ingresos Totales" 
               value={`$${analyticsData.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
               icon={DollarSign}
@@ -151,8 +152,8 @@ export default function SalesAnalytics() {
           {/* Charts Row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Main Area Chart */}
-            <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between mb-8">
+            <div className="lg:col-span-2 bg-white p-4 md:p-6 rounded-3xl border border-gray-100 shadow-sm">
+              <div className="flex items-center justify-between mb-4 md:mb-8">
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">Fluctuación de Ingresos</h3>
                   <p className="text-sm text-gray-500">Histórico basado en la muestra seleccionada</p>
@@ -161,7 +162,7 @@ export default function SalesAnalytics() {
                   <Calendar className="h-5 w-5 text-blue-600" />
                 </div>
               </div>
-              <div className="h-[300px] w-full">
+              <div className="h-[220px] md:h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={analyticsData.timelineData}>
                     <defs>
@@ -203,13 +204,13 @@ export default function SalesAnalytics() {
 
             {/* Bar Chart - Day of Week */}
             <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-4 md:mb-8">
                 <div>
                   <h3 className="text-lg font-bold text-gray-900">Ventas por Día</h3>
                   <p className="text-sm text-gray-500">Rendimiento semanal</p>
                 </div>
               </div>
-              <div className="h-[300px] w-full">
+              <div className="h-[220px] md:h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={analyticsData.dayOfWeekData}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -247,9 +248,11 @@ interface StatCardProps {
   icon: React.ElementType;
   trend?: number;
   color?: 'blue' | 'emerald' | 'orange';
+  /** Spans both columns of the phone grid. */
+  wide?: boolean;
 }
 
-function StatCard({ title, value, icon: Icon, trend, color }: StatCardProps) {
+function StatCard({ title, value, icon: Icon, trend, color, wide }: StatCardProps) {
   const colors = {
     blue: 'bg-blue-50 text-blue-600',
     emerald: 'bg-emerald-50 text-emerald-600',
@@ -257,10 +260,10 @@ function StatCard({ title, value, icon: Icon, trend, color }: StatCardProps) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
+    <div className={`bg-white p-4 md:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300 ${wide ? 'col-span-2 md:col-span-1' : ''}`}>
       <div className="flex justify-between items-start">
-        <div className={`p-3 rounded-2xl ${colors[color || 'blue']}`}>
-          <Icon className="h-6 w-6" />
+        <div className={`p-2 md:p-3 rounded-2xl ${colors[color || 'blue']}`}>
+          <Icon className="h-5 w-5 md:h-6 md:w-6" />
         </div>
         {trend !== undefined && (
           <div className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${trend >= 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
@@ -269,9 +272,9 @@ function StatCard({ title, value, icon: Icon, trend, color }: StatCardProps) {
           </div>
         )}
       </div>
-      <div className="mt-4">
-        <p className="text-sm font-medium text-gray-500">{title}</p>
-        <h4 className="text-2xl font-bold text-gray-900 mt-1">{value}</h4>
+      <div className="mt-3 md:mt-4">
+        <p className="text-xs md:text-sm font-medium text-gray-500">{title}</p>
+        <h4 className="text-xl md:text-2xl font-bold text-gray-900 mt-1 tabular-nums">{value}</h4>
       </div>
     </div>
   );

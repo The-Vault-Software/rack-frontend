@@ -297,7 +297,7 @@ export default function StockCount({ branchId, branchName }: StockCountProps) {
             className="min-h-11 w-full rounded-xl border border-gray-300 pl-10 pr-3 text-base focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar productos">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Filtrar productos">
           {FILTERS.map((f) => (
             <button
               key={f.key}
