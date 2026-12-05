@@ -97,8 +97,10 @@ export default function UsersSettings() {
             <p className="text-sm">Todavía no hay usuarios.</p>
           </div>
         ) : (
-          <table className="min-w-full divide-y divide-gray-200 text-sm">
-            <thead className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+          // One table, two layouts: a real table from md up, and on the phone each
+          // row becomes a card (CSS grid), so nothing runs off the screen.
+          <table className="block w-full text-sm md:table md:min-w-full md:divide-y md:divide-gray-200">
+            <thead className="hidden bg-gray-50 text-left md:table-header-group text-xs font-semibold uppercase tracking-wider text-gray-500">
               <tr>
                 <th className="px-4 py-3">Usuario</th>
                 <th className="px-4 py-3">Rol</th>
@@ -107,32 +109,32 @@ export default function UsersSettings() {
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="block divide-y divide-gray-100 md:table-row-group">
               {users.map((u) => {
                 const isMe = u.email === me?.email;
                 const editable = !isMe && u.role !== 'OWNER';
                 return (
-                  <tr key={u.id} className={u.is_active ? '' : 'bg-gray-50 text-gray-400'}>
-                    <td className="px-4 py-3">
+                  <tr key={u.id} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 md:table-row md:p-0 ${u.is_active ? '' : 'bg-gray-50 text-gray-400'}`}>
+                    <td className="col-start-1 row-start-1 min-w-0 md:table-cell md:px-4 md:py-3">
                       <div className="font-medium text-gray-900">{`${u.first_name} ${u.last_name}`.trim() || u.username}{isMe && ' (tú)'}</div>
-                      <div className="text-xs text-gray-500">{u.email}</div>
+                      <div className="break-all text-xs text-gray-500">{u.email}</div>
                     </td>
-                    <td className="px-4 py-3">{ROLE_LABELS[u.role] ?? u.role}</td>
-                    <td className="px-4 py-3 text-xs">
+                    <td className="col-start-1 row-start-2 text-xs text-gray-600 md:table-cell md:px-4 md:py-3 md:text-sm md:text-inherit">{ROLE_LABELS[u.role] ?? u.role}</td>
+                    <td className="col-start-1 row-start-3 text-xs text-gray-500 md:table-cell md:px-4 md:py-3 md:text-inherit">
                       {(u.branch_ids ?? []).length === 0 ? '—' : (u.branch_ids ?? []).map(branchName).join(', ')}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>
+                    <td className="col-start-2 row-start-1 justify-self-end md:table-cell md:px-4 md:py-3">
+                      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>
                         {u.is_active ? 'Activo' : 'Desactivado'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="col-start-2 row-start-2 row-span-2 self-center justify-self-end md:table-cell md:px-4 md:py-3 md:text-right">
                       {editable && (
                         <button
                           type="button"
                           onClick={() => setPendingToggle(u)}
                           disabled={updateMutation.isPending}
-                          className={`text-sm font-semibold cursor-pointer disabled:opacity-50 ${u.is_active ? 'text-red-600 hover:text-red-700' : 'text-blue-600 hover:text-blue-700'}`}
+                          className={`min-h-11 text-sm font-semibold cursor-pointer disabled:opacity-50 md:min-h-0 ${u.is_active ? 'text-red-600 hover:text-red-700' : 'text-blue-600 hover:text-blue-700'}`}
                         >
                           {u.is_active ? 'Desactivar' : 'Reactivar'}
                         </button>
