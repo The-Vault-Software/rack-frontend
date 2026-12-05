@@ -381,6 +381,7 @@ export default function InventoryPage() {
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
+              aria-label="Filtrar por categoría"
               className="block cursor-pointer w-full sm:w-48 pl-3 pr-10 py-2.5 text-sm border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 rounded-xl border bg-white shadow-sm transition-all"
             >
               <option value="all">Todas las categorías</option>
@@ -391,6 +392,7 @@ export default function InventoryPage() {
             <select
               value={filterUnit}
               onChange={(e) => setFilterUnit(e.target.value)}
+              aria-label="Filtrar por unidad"
               className="block cursor-pointer w-full sm:w-48 pl-3 pr-10 py-2.5 text-sm border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 rounded-xl border bg-white shadow-sm transition-all"
             >
               <option value="all">Todas las unidades</option>

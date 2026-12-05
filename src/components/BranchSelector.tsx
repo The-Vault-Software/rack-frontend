@@ -16,6 +16,7 @@ export function BranchSelector() {
             const branch = branches.find((b) => b.id === e.target.value);
             setSelectedBranch(branch || null);
           }}
+          aria-label="Sucursal"
           className="bg-transparent text-sm font-medium text-gray-700 focus:outline-none cursor-pointer"
         >
           {branches.map((branch) => (

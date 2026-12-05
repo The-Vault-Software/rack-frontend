@@ -263,6 +263,7 @@ export default function MobileAccountBuilder() {
             </div>
             <button
                 onClick={() => setIsProductModalOpen(true)}
+                aria-label="Nuevo producto"
                 className="p-3 bg-blue-50 text-blue-600 rounded-2xl active:scale-95 transition-all"
             >
                 <PlusCircle className="h-6 w-6" />
@@ -315,6 +316,7 @@ export default function MobileAccountBuilder() {
                 ) : (
                   <button
                     onClick={() => addToCart(product)}
+                    aria-label={`Agregar ${product.name}`}
                     className="p-3 bg-emerald-600 text-white rounded-xl shadow-md shadow-emerald-100 active:bg-emerald-700 transition-all"
                   >
                     <Plus className="h-5 w-5" />
