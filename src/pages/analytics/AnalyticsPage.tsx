@@ -4,19 +4,33 @@ import SalesAnalytics from './components/SalesAnalytics';
 import AccountsAnalytics from './components/AccountsAnalytics';
 import InventoryAnalytics from './components/InventoryAnalytics';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { MobileTabGrid } from '../../components/navigation/MobileTabGrid';
+
+type Tab = 'sales' | 'accounts' | 'inventory';
+
+const TABS = [
+  { key: 'sales' as const, label: 'Ventas', icon: TrendingUp },
+  { key: 'accounts' as const, label: 'Cuentas', icon: Wallet2 },
+  { key: 'inventory' as const, label: 'Inventario', icon: Package },
+];
 
 export default function AnalyticsPage() {
-  const [activeTab, setActiveTab] = useState<'sales' | 'accounts' | 'inventory'>('sales');
+  const [activeTab, setActiveTab] = useState<Tab>('sales');
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Header & Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 tracking-tight">Centro de Analíticas</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">Centro de Analíticas</h2>
           <p className="text-gray-500 mt-1">Monitorea el rendimiento y salud financiera de tu negocio.</p>
         </div>
 
+        {isMobile ? (
+          <MobileTabGrid tabs={TABS} active={activeTab} onChange={setActiveTab} label="Tipo de análisis" />
+        ) : (
         <div className="flex bg-gray-100/80 p-1 rounded-2xl border border-gray-200/50 backdrop-blur-sm overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('sales')}
@@ -52,6 +66,7 @@ export default function AnalyticsPage() {
             Inventario
           </button>
         </div>
+        )}
       </div>
 
       <AnimatePresence mode="wait">

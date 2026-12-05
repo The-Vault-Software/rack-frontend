@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { ArrowDownRight, CheckCircle2, Clock, TrendingUp, XCircle } from 'lucide-react';
 import type { ProductAnalysisOut } from '../../../client/types.gen';
 import { ACTION_LABELS, isPriceChange, profitGain } from '../../../utils/inventoryAnalysisExport';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import MobilePriceSuggestionList from './MobilePriceSuggestionList';
 
 const money = (value: number) =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -14,16 +16,17 @@ interface Props {
 }
 
 export default function PriceSuggestions({ products, horizonDays }: Props) {
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const suggestions = useMemo(
     () => products.filter(isPriceChange).sort((a, b) => profitGain(b) - profitGain(a)),
     [products],
   );
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4 md:space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-black text-gray-900 tracking-tight">Cambios de Precio Sugeridos</h2>
+          <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Cambios de Precio Sugeridos</h2>
           <p className="text-gray-500 font-medium">
             Rebajas que aumentan la ganancia esperada en {horizonDays} días por demanda, rotación o caducidad.
             Nunca por debajo del costo más un 5 %.
@@ -31,11 +34,13 @@ export default function PriceSuggestions({ products, horizonDays }: Props) {
         </div>
       </div>
 
-      <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
         {suggestions.length === 0 ? (
           <div className="py-16 text-center text-gray-400 italic">
             No hay cambios de precio sugeridos: los precios actuales ya maximizan la ganancia esperada con los datos disponibles.
           </div>
+        ) : isMobile ? (
+          <MobilePriceSuggestionList suggestions={suggestions} />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
