@@ -5,11 +5,20 @@ import UserProfileForm from './UserProfileForm';
 import CompanySettingsForm from './CompanySettingsForm';
 import UsersSettings from './UsersSettings';
 import { useAuth } from '../../context/AuthContext';
+import { cn } from '../../lib/utils';
+
+type Tab = 'branches' | 'profile' | 'company' | 'users';
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<'branches' | 'profile' | 'company' | 'users'>('branches');
+  const [activeTab, setActiveTab] = useState<Tab>('branches');
   const { user } = useAuth();
   const isOwner = user?.role === 'OWNER';
+  const tabs: { key: Tab; label: string; icon: typeof Store }[] = [
+    { key: 'branches', label: 'Sucursales', icon: Store },
+    { key: 'company', label: 'Empresa', icon: Building2 },
+    ...(isOwner ? [{ key: 'users' as const, label: 'Usuarios', icon: Users }] : []),
+    { key: 'profile', label: 'Perfil de Usuario', icon: UserCircle },
+  ];
 
   return (
     <div className="space-y-6">
@@ -18,71 +27,43 @@ export default function SettingsPage() {
         <p className="text-sm text-gray-500">Administra las preferencias de tu cuenta y negocio</p>
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-gray-200">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-          <button
-            onClick={() => setActiveTab('branches')}
-            className={`${
-              activeTab === 'branches'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            } group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm cursor-pointer`}
-          >
-            <Store
-              className={`${
-                activeTab === 'branches' ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500'
-              } -ml-0.5 mr-2 h-5 w-5`}
-            />
-            Sucursales
-          </button>
-          <button
-            onClick={() => setActiveTab('company')}
-            className={`${
-              activeTab === 'company'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            } group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm cursor-pointer`}
-          >
-            <Building2
-              className={`${
-                activeTab === 'company' ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500'
-              } -ml-0.5 mr-2 h-5 w-5`}
-            />
-            Empresa
-          </button>
-          {isOwner && (
-            <button
-              onClick={() => setActiveTab('users')}
-              className={`${
-                activeTab === 'users'
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              } group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm cursor-pointer`}
-            >
-              <Users
-                className={`${
-                  activeTab === 'users' ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500'
-                } -ml-0.5 mr-2 h-5 w-5`}
-              />
-              Usuarios
-            </button>
+      {/* Tabs: a row with an underline on desktop; on the phone a grid that
+          splits the width (icon over label), so nothing scrolls sideways. */}
+      <div className="md:border-b md:border-gray-200">
+        <nav
+          className={cn(
+            'grid gap-1 rounded-2xl bg-gray-100 p-1 md:-mb-px md:flex md:gap-0 md:space-x-8 md:rounded-none md:bg-transparent md:p-0',
+            tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3',
           )}
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`${
-              activeTab === 'profile'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-            } group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm cursor-pointer`}
-          >
-            <UserCircle
-              className={`${
-                activeTab === 'profile' ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500'
-              } -ml-0.5 mr-2 h-5 w-5`}
-            />
-            Perfil de Usuario
-          </button>
+          aria-label="Tabs"
+        >
+          {tabs.map(({ key, label, icon: Icon }) => {
+            const active = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveTab(key)}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'group flex min-h-14 cursor-pointer flex-col items-center justify-start gap-1 rounded-xl px-1 pt-2 pb-1.5 font-medium',
+                  'md:min-h-0 md:flex-row md:items-center md:gap-0 md:rounded-none md:border-b-2 md:px-1 md:py-4 md:text-sm',
+                  active
+                    ? 'bg-white text-blue-700 shadow-sm md:border-blue-500 md:bg-transparent md:text-blue-600 md:shadow-none'
+                    : 'text-gray-600 hover:bg-white/60 md:border-transparent md:text-gray-500 md:hover:border-gray-300 md:hover:bg-transparent md:hover:text-gray-700',
+                )}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className={cn(
+                    'h-5 w-5 md:-ml-0.5 md:mr-2',
+                    active ? 'text-blue-500' : 'text-gray-400 group-hover:text-gray-500',
+                  )}
+                />
+                <span className="text-center text-[11px] leading-tight md:text-sm">{label}</span>
+              </button>
+            );
+          })}
         </nav>
       </div>
 
