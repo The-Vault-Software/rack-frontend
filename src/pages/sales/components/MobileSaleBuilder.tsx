@@ -355,6 +355,7 @@ export default function MobileSaleBuilder() {
                   <button
                     onClick={() => addToCart(product)}
                     disabled={stock <= 0}
+                    aria-label={`Agregar ${product.name}`}
                     className="p-3 bg-blue-600 text-white rounded-xl shadow-md shadow-blue-200 active:bg-blue-700 disabled:bg-gray-300 disabled:shadow-none transition-all cursor-pointer"
                   >
                     <Plus className="h-5 w-5" />

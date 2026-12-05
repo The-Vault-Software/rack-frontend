@@ -75,6 +75,7 @@ export default function AdjustmentList() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
+          aria-label="Filtrar por tipo de ajuste"
           className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
         >
           <option value="">Todos los tipos</option>
@@ -103,6 +104,7 @@ export default function AdjustmentList() {
                 </div>
                 <button
                   onClick={() => setSelectedAdjustmentId(adj.id)}
+                  aria-label="Ver detalle del ajuste"
                   className="p-2 text-blue-600 bg-blue-50 rounded-full hover:bg-blue-100 transition-colors cursor-pointer shrink-0"
                 >
                   <Eye className="h-4 w-4" />
@@ -168,6 +170,7 @@ export default function AdjustmentList() {
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <button
                       onClick={() => setSelectedAdjustmentId(adj.id)}
+                      aria-label="Ver detalle del ajuste"
                       className="text-blue-600 hover:text-blue-900 bg-blue-50 p-2 rounded-full transition-colors cursor-pointer"
                       title="Ver detalles"
                     >

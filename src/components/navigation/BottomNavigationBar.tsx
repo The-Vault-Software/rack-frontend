@@ -65,7 +65,7 @@ function BarItemBody({ icon: Icon, label, active }: { icon: LucideIcon; label: s
       <div
         className={cn(
           'flex flex-col items-center justify-center gap-1.5 transition-all duration-300',
-          active ? 'text-blue-600 translate-y-1' : 'text-slate-500 hover:text-slate-700',
+          active ? 'text-blue-600 translate-y-1' : 'text-slate-600 hover:text-slate-800',
         )}
       >
         <Icon
@@ -73,7 +73,7 @@ function BarItemBody({ icon: Icon, label, active }: { icon: LucideIcon; label: s
           strokeWidth={active ? 2.5 : 2}
           aria-hidden="true"
         />
-        <span className={cn('text-[10px] font-semibold tracking-wide transition-opacity duration-300', active ? 'opacity-100' : 'opacity-90')}>
+        <span className="text-[10px] font-semibold tracking-wide">
           {label}
         </span>
       </div>

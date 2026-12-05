@@ -10,6 +10,7 @@ npm run build        # TypeScript check + production build
 npm run lint         # ESLint validation
 npm run preview      # Preview built dist locally
 npm run generate-api # Regenerate API client from schema.yml
+npm run audit:mobile # Phone audit (needs dev server + backend running)
 ```
 
 The `generate-api` command regenerates everything under `src/client/` from `schema.yml`. Run it after any backend API changes. Never manually edit files in `src/client/` — they are fully auto-generated.
@@ -77,7 +78,9 @@ All forms use React Hook Form + Zod. Error messages are in Spanish. Dynamic fiel
 
 ### Mobile Responsiveness
 
-The app targets both desktop and mobile. The `useMediaQuery` hook drives conditional rendering — several pages (notably `SalesPage`) render entirely different components for mobile vs. desktop. The bottom navigation bar (`BottomNavigationBar`) replaces the sidebar on mobile.
+The app targets both desktop and mobile. The `useMediaQuery` hook drives conditional rendering — several pages (notably `SalesPage`) render entirely different components for mobile vs. desktop. The bottom navigation bar (`BottomNavigationBar`) replaces the sidebar on mobile: four sections plus a "Más" sheet with the rest; both read `NAV_ITEMS` in `src/components/navigation/navItems.ts`. Section tabs on a phone use `MobileTabGrid`.
+
+`npm run audit:mobile` (`e2e/mobile-audit.mjs`) logs in with `AUDIT_EMAIL`/`AUDIT_PASSWORD` against `AUDIT_BASE_URL` (default `http://localhost:5173`), opens every section and tab at 360 and 390 px, and fails if anything scrolls sideways or a section is unreachable from the phone menu. It also lists axe-core (WCAG 2.1 AA) problems; `-- --strict-a11y` makes serious/critical ones fail. Run it after layout changes. When you add a route, add it to `ROUTES` (and `MENU_SECTIONS` if it is in the menu).
 
 ### Utilities
 

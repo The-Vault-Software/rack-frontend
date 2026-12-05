@@ -128,10 +128,10 @@ export default function BranchSettingsPage({ hideHeader = false }: BranchSetting
                   <h3 className="ml-3 text-lg font-semibold text-gray-900">{branch.name}</h3>
                 </div>
                 <div className="flex space-x-2">
-                  <button onClick={() => handleEdit(branch)} className="text-gray-400 hover:text-blue-600 cursor-pointer">
+                  <button onClick={() => handleEdit(branch)} aria-label={`Editar ${branch.name}`} className="text-gray-400 hover:text-blue-600 cursor-pointer">
                     <Edit2 className="h-4 w-4" />
                   </button>
-                  <button onClick={() => setConfirmDelete(branch.id)} className="text-gray-400 hover:text-red-600 cursor-pointer">
+                  <button onClick={() => setConfirmDelete(branch.id)} aria-label={`Eliminar ${branch.name}`} className="text-gray-400 hover:text-red-600 cursor-pointer">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

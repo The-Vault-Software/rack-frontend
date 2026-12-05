@@ -162,6 +162,7 @@ export default function ContactsPage() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as 'all' | 'person' | 'company')}
+              aria-label="Filtrar por tipo de contacto"
               className="block w-full pl-3 pr-10 py-2.5 text-sm border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 rounded-xl border bg-white shadow-sm transition-all"
             >
               <option value="all">Todos los tipos</option>
