@@ -483,9 +483,10 @@ export default function MobileSaleBuilder() {
 
                   <div className="flex items-center justify-between gap-4">
                     {item.sellingUnits && item.sellingUnits.length > 0 && (
-                      <div className="flex-1 relative">
+                      <div className="relative min-w-0 flex-1">
                         <Layers className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
                         <select
+                          aria-label="Unidad de venta"
                           className="w-full pl-7 pr-2 py-1.5 bg-gray-50 border-none rounded-lg text-[10px] font-medium focus:ring-1 focus:ring-blue-500 outline-none cursor-pointer"
                           value={item.selectedSellingUnit?.id || ''}
                           onChange={(e) => handleSelectSellingUnit(item.product.id, e.target.value)}
