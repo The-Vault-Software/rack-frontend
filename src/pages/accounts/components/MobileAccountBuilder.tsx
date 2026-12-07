@@ -374,10 +374,14 @@ export default function MobileAccountBuilder() {
                 <span>Proveedor</span>
              </div>
              <div className="flex gap-2">
+               {/* min-w-0: a select is otherwise as wide as its longest
+                   option, and a long supplier name pushed it (and the
+                   new-supplier button) out of the card. */}
                <select
                   value={selectedProviderId}
                   onChange={(e) => setSelectedProviderId(e.target.value)}
-                  className="flex-1 p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none appearance-none"
+                  aria-label="Proveedor"
+                  className="min-w-0 flex-1 truncate p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                 >
                   <option value="">Seleccionar Proveedor</option>
                   {providers.map((p: Provider) => (
@@ -386,7 +390,8 @@ export default function MobileAccountBuilder() {
                 </select>
                 <button
                   onClick={() => setIsProviderModalOpen(true)}
-                  className="p-3 bg-blue-50 text-blue-600 rounded-xl active:scale-95 transition-all"
+                  aria-label="Nuevo proveedor"
+                  className="shrink-0 p-3 bg-blue-50 text-blue-600 rounded-xl active:scale-95 transition-all"
                 >
                   <UserPlus className="h-5 w-5" />
                 </button>
@@ -432,9 +437,10 @@ export default function MobileAccountBuilder() {
 
                   <div className="flex items-center justify-between gap-4">
                     {item.sellingUnits && item.sellingUnits.length > 0 && (
-                      <div className="flex-1 relative">
+                      <div className="relative min-w-0 flex-1">
                         <Layers className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
                         <select
+                          aria-label="Unidad de venta"
                           className="w-full pl-7 pr-2 py-1.5 bg-gray-50 border-none rounded-lg text-[10px] font-medium focus:ring-1 focus:ring-blue-500 outline-none"
                           value={item.selectedSellingUnit?.id || ''}
                           onChange={(e) => handleSelectSellingUnit(item.product.id, e.target.value)}
