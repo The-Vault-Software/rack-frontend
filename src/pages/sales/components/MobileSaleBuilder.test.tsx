@@ -24,7 +24,7 @@ function setup() {
       return json({ id: 's1', seq_number: 7, total_amount_usd: '1.37', total_paid: '0', sale_details: [] }, 201)
     }
     if (pathname === '/v1/product/') return json([product])
-    if (pathname === '/v1/product/p1/') return json({ ...product, selling_units: [] })
+    if (pathname === '/v1/product/p1/') return json({ ...product, selling_units: [{ id: 'u1', name: 'Bulto', unit_conversion_factor: '5', measurement_unit: 'm1' }] })
     if (pathname === '/v1/product-branch-stock/') return json([{ product_id: 'p1', stock: '10' }])
     if (pathname === '/v1/customers/') return json([{ id: 'c1', name: 'Emilio Peña' }])
     if (pathname === '/v1/exchange-rates/today/') return json({ bcv_rate: '100', parallel_rate: '120' })
@@ -91,6 +91,20 @@ describe('MobileSaleBuilder checkout without a customer', () => {
     await userEvent.selectOptions(screen.getByLabelText('Cliente'), 'c1')
     await userEvent.click(screen.getByRole('button', { name: /Finalizar y Cobrar/ }))
     await waitFor(() => expect(screen.queryByText('¿Vender sin cliente?')).toBeNull())
+  })
+})
+
+describe('MobileSaleBuilder selling unit', () => {
+  it('changes the total and the quantity sent when another unit is chosen', async () => {
+    const fetchMock = setup()
+    await addProductAndOpenCart()
+    await userEvent.selectOptions(await screen.findByLabelText('Unidad de venta'), 'Bulto')
+    expect(screen.getByText('$6.85 / unidad')).toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Cliente'), 'c1')
+    await userEvent.click(screen.getByRole('button', { name: /Finalizar y Cobrar/ }))
+    await waitFor(() => expect(saleCreates(fetchMock)).toHaveLength(1))
+    expect((await saleCreates(fetchMock)[0].json()).details[0].quantity).toBe(5)
   })
 })
 
