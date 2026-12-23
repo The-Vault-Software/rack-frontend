@@ -1,8 +1,12 @@
 <!doctype html>
-<html lang="en">
+<!-- translate="no" / notranslate: the app is already in Spanish. Chrome's
+     page translation swaps React's text nodes for its own, which leaves stale
+     values on screen and crashes React ("insertBefore ... not a child"). -->
+<html lang="es" translate="no" class="notranslate">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/app_icon.png" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rack</title>
     <meta name="description" content="Rack is a web application for managing inventory, sales, and customers with a sleek, modern interface." />

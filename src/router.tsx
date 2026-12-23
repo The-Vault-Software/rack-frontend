@@ -20,6 +20,7 @@ import InventoryAdjustmentsPage from './pages/inventory-adjustments/InventoryAdj
 import NewAdjustmentPage from './pages/inventory-adjustments/NewAdjustmentPage';
 import { SuperUserLayout } from './components/layouts/SuperUserLayout';
 import LicenseAdminPage from './pages/admin/LicenseAdminPage';
+import RouteErrorPage from './components/routing/RouteErrorPage';
 
 export const routes: RouteObject[] = [
     {
@@ -141,4 +142,8 @@ export const routes: RouteObject[] = [
     }
 ];
 
-export const router = createBrowserRouter(routes);
+export const router = createBrowserRouter([
+    // Any crash while rendering a page lands here instead of on React
+    // Router's developer error screen.
+    { errorElement: <RouteErrorPage />, children: routes },
+]);

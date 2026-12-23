@@ -125,9 +125,10 @@ export default function MobileAccountBuilder() {
     toast.success(`${product.name} añadido`);
 
     try {
-      const fullProduct = await queryClient.fetchQuery(
-        v1ProductRetrieveOptions({ path: { id: product.id } })
-      );
+      const fullProduct = await queryClient.fetchQuery({
+        ...v1ProductRetrieveOptions({ path: { id: product.id } }),
+        retry: 2, // fetchQuery does not retry by default; phones drop requests
+      });
       const sellingUnits = (fullProduct.selling_units || []) as SellingUnit[];
       const unitDetail = measurementUnits.find((u: MeasurementUnit) => u.id === fullProduct.measurement_unit);
 
@@ -137,6 +138,8 @@ export default function MobileAccountBuilder() {
           : item
       ));
     } catch {
+      // Without the detail there are no units to choose from: say so.
+      toast.error(`No se pudieron cargar las unidades de ${product.name}. Quítalo y agrégalo de nuevo.`);
       setCart(current => current.map(item => 
         item.product.id === product.id ? { ...item, loadingDetails: false } : item
       ));
@@ -366,7 +369,9 @@ export default function MobileAccountBuilder() {
         onClose={() => setIsCartOpen(false)}
         title="Detalle de Compra"
       >
-        <div className="flex flex-col max-h-[70vh]">
+        <div className="flex flex-col">
+          {/* No inner scroll: the modal itself scrolls. A capped height left the
+              items a sliver on short phones and cut off the unit selector. */}
           {/* Provider Selection */}
           <div className="p-4 bg-gray-50 rounded-2xl mb-4">
              <div className="flex items-center gap-2 mb-2 text-xs font-bold text-gray-500 uppercase">
@@ -398,7 +403,7 @@ export default function MobileAccountBuilder() {
              </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-4 px-1">
+          <div className="space-y-4">
             {cart.map(item => {
               const baseCost = parseFloat(item.customPrice ?? item.product.cost_price_usd ?? '0');
               const factor = item.selectedSellingUnit ? parseFloat(item.selectedSellingUnit.unit_conversion_factor) : 1;
@@ -435,13 +440,16 @@ export default function MobileAccountBuilder() {
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-end justify-between gap-3">
                     {item.sellingUnits && item.sellingUnits.length > 0 && (
-                      <div className="relative min-w-0 flex-1">
-                        <Layers className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-gray-400" />
+                      <label className="min-w-0 flex-1">
+                        <span className="mb-1 flex items-center gap-1 text-xs font-medium text-gray-500">
+                          <Layers className="h-3 w-3" />
+                          Unidad de compra
+                        </span>
                         <select
-                          aria-label="Unidad de venta"
-                          className="w-full pl-7 pr-2 py-1.5 bg-gray-50 border-none rounded-lg text-[10px] font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+                          aria-label="Unidad de compra"
+                          className="h-11 w-full truncate px-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
                           value={item.selectedSellingUnit?.id || ''}
                           onChange={(e) => handleSelectSellingUnit(item.product.id, e.target.value)}
                         >
@@ -450,10 +458,10 @@ export default function MobileAccountBuilder() {
                             <option key={u.id} value={u.id}>{u.name}</option>
                           ))}
                         </select>
-                      </div>
+                      </label>
                     )}
 
-                    <div className="flex items-center bg-gray-50 rounded-xl overflow-hidden border border-gray-100">
+                    <div className="flex h-11 shrink-0 items-center bg-gray-50 rounded-xl overflow-hidden border border-gray-100">
                       <button onClick={() => updateQuantity(item.product.id, -1)} className="p-1.5 px-3">
                         <Minus className="h-3 w-3" />
                       </button>
