@@ -65,6 +65,9 @@ describe('SaleProcessModal', () => {
     await userEvent.clear(amount)
     await userEvent.type(amount, '1000')
     await userEvent.click(screen.getByRole('button', { name: 'Registrar y Cobrar' }))
+    // Nothing is saved until the amount is confirmed.
+    expect(fetchMock.mock.calls.some(([input]) => (input as Request).method === 'POST')).toBe(false)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sí, registrar y cobrar' }))
 
     await waitFor(() => expect(onSuccess).toHaveBeenCalledTimes(1))
     const saleCreates = fetchMock.mock.calls.filter(([input]) => {

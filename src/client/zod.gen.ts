@@ -54,7 +54,16 @@ export const zAccountPayment = z.object({
         z.string().uuid().readonly(),
         z.null()
     ]).readonly(),
-    created_at: z.string().datetime().readonly()
+    created_at: z.string().datetime().readonly(),
+    reverses: z.union([
+        z.string().uuid().readonly(),
+        z.null()
+    ]).readonly(),
+    reversal_reason: z.union([
+        z.string().readonly(),
+        z.null()
+    ]).readonly(),
+    is_reversed: z.boolean().readonly()
 });
 
 /**
@@ -68,6 +77,14 @@ export const zAccountPaymentRequest = z.object({
         z.string().max(100),
         z.null()
     ]).optional()
+});
+
+/**
+ * Write payload for ``POST /v1/account-payments/reverse/``.
+ */
+export const zAccountPaymentReverseRequest = z.object({
+    payment_ids: z.array(z.string().min(1)).max(100),
+    reason: z.string().max(255).optional()
 });
 
 /**
@@ -135,6 +152,23 @@ export const zAdminCompanyLicense = z.object({
     ]).readonly(),
     license_date: z.string().date().readonly(),
     status: z.string().readonly()
+});
+
+/**
+ * Recomputed state of a purchase touched by a reversal.
+ */
+export const zAffectedAccount = z.object({
+    account_id: z.string().readonly(),
+    payment_status: z.string().readonly(),
+    total_paid: z.string().regex(/^-?\d{0,10}(?:\.\d{0,2})?$/).readonly()
+});
+
+/**
+ * Created reversal rows plus the recomputed purchase state.
+ */
+export const zAccountPaymentReversalResult = z.object({
+    reversals: z.array(zAccountPayment).readonly(),
+    affected_accounts: z.array(zAffectedAccount).readonly()
 });
 
 /**
@@ -1621,6 +1655,11 @@ export const zAccountPaymentRequestWritable = z.object({
 });
 
 /**
+ * Created reversal rows plus the recomputed purchase state.
+ */
+export const zAccountPaymentReversalResultWritable = z.record(z.unknown());
+
+/**
  * Main serializer for creating and viewing accounts (purchases).
  * Supports nested creation of account details.
  * Increases stock when account is created.
@@ -2060,6 +2099,14 @@ export const zSaleRequestWritable = z.object({
     ]).optional(),
     details: z.array(z.record(z.unknown()))
 });
+
+export const zV1AccountPaymentsReverseCreateData = z.object({
+    body: zAccountPaymentReverseRequest,
+    path: z.never().optional(),
+    query: z.never().optional()
+});
+
+export const zV1AccountPaymentsReverseCreateResponse = zAccountPaymentReversalResult;
 
 export const zV1AccountsListData = z.object({
     body: z.never().optional(),

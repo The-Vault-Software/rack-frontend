@@ -2,12 +2,13 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { v1SalesListInfiniteOptions } from '../../../client/@tanstack/react-query.gen';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Download, AlertCircle, Calendar, Hash, User } from 'lucide-react';
+import { Download, AlertCircle, Calendar, Hash, User, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Modal from '../../../components/ui/Modal';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 import PaymentForm from './PaymentForm';
+import SalePaymentsPanel from '../../../components/payments/SalePaymentsPanel';
 import type { SaleList } from '../../../client/types.gen';
 import { useBranch } from '../../../context/BranchContext';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
@@ -26,6 +27,8 @@ export default function AccountsReceivable() {
   const [selectedSale, setSelectedSale] = useState<SaleList | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isConfirmCloseOpen, setIsConfirmCloseOpen] = useState(false);
+  // Sale whose payments are open, to review or undo one.
+  const [paymentsSale, setPaymentsSale] = useState<SaleList | null>(null);
   const { ref, inView } = useInView();
   const isMobile = useMediaQuery('(max-width: 768px)');
 
@@ -137,7 +140,16 @@ export default function AccountsReceivable() {
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className={cn('mt-4', paid !== 0 && 'grid grid-cols-2 gap-2')}>
+                    {paid !== 0 && (
+                      <button
+                        onClick={() => setPaymentsSale(sale)}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2.5 text-sm font-bold text-red-700 active:bg-red-50"
+                      >
+                        <Undo2 className="h-4 w-4" aria-hidden="true" />
+                        Pagos · Devolver
+                      </button>
+                    )}
                     <button
                       onClick={() => handleCollectClick(sale)}
                       className="w-full flex items-center justify-center px-4 py-2.5 text-sm font-bold text-white bg-green-600 rounded-xl hover:bg-green-700 active:bg-green-800 transition-colors shadow-md shadow-green-100"
@@ -206,7 +218,16 @@ export default function AccountsReceivable() {
                         {sale.payment_status === 'PARTIALLY_PAID' ? 'Parcial' : 'Pendiente'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                      {paid !== 0 && (
+                        <button
+                          onClick={() => setPaymentsSale(sale)}
+                          className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer"
+                        >
+                          <Undo2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                          Pagos · Devolver
+                        </button>
+                      )}
                       <button 
                         onClick={() => handleCollectClick(sale)}
                         className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
@@ -258,6 +279,21 @@ export default function AccountsReceivable() {
             id={selectedSale.id}
             pendingAmount={parseFloat(selectedSale.total_amount_usd || '0') - parseFloat(selectedSale.total_paid || '0')}
             onSuccess={() => setIsModalOpen(false)}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={paymentsSale !== null}
+        onClose={() => setPaymentsSale(null)}
+        title={`Pagos de Venta #${paymentsSale?.seq_number ?? ''}`}
+      >
+        {paymentsSale && (
+          <SalePaymentsPanel
+            saleId={paymentsSale.id}
+            seqNumber={paymentsSale.seq_number}
+            customerId={paymentsSale.customer}
+            totalUsd={parseFloat(paymentsSale.total_amount_usd || '0')}
           />
         )}
       </Modal>

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { v1AccountsListInfiniteOptions } from '../../../client/@tanstack/react-query.gen';
 import { useInView } from 'react-intersection-observer';
-import { Trash2, Calendar, User, DollarSign, CreditCard, AlertCircle, Hash } from 'lucide-react';
+import { Trash2, Calendar, User, DollarSign, CreditCard, AlertCircle, Hash, Undo2 } from 'lucide-react';
+import AccountPaymentsPanel from '../../../components/payments/AccountPaymentsPanel';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 import Modal from '../../../components/ui/Modal';
 import PaymentForm from '../../accounts/components/PaymentForm';
@@ -27,6 +28,8 @@ export default function ProviderAccountsHistory({ providerId }: ProviderAccounts
   const [isConfirmCloseOpen, setIsConfirmCloseOpen] = useState(false);
   const [selectedDetailAccountId, setSelectedDetailAccountId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  // Purchase whose payments are open, to review or undo one.
+  const [paymentsAccount, setPaymentsAccount] = useState<AccountList | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [accountToDelete, setAccountToDelete] = useState<AccountList | null>(null);
 
@@ -241,6 +244,15 @@ export default function ProviderAccountsHistory({ providerId }: ProviderAccounts
                       Eliminar
                     </button>
                   )}
+                  {parseFloat(account.total_paid || '0') !== 0 && (
+                    <button
+                      onClick={() => setPaymentsAccount(account)}
+                      className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer"
+                    >
+                      <Undo2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                      Pagos · Devolver
+                    </button>
+                  )}
                   {account.payment_status !== 'PAID' && (
                     <button 
                       onClick={() => handlePayClick(account)}
@@ -296,6 +308,20 @@ export default function ProviderAccountsHistory({ providerId }: ProviderAccounts
                 // Ideally invalidate queries here.
                setIsPaymentModalOpen(false); 
             }}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={paymentsAccount !== null}
+        onClose={() => setPaymentsAccount(null)}
+        title={`Pagos de la Compra #${paymentsAccount?.seq_number ?? ''}`}
+      >
+        {paymentsAccount && (
+          <AccountPaymentsPanel
+            accountId={paymentsAccount.id}
+            seqNumber={paymentsAccount.seq_number}
+            totalUsd={parseFloat(paymentsAccount.total_amount_usd || '0')}
           />
         )}
       </Modal>

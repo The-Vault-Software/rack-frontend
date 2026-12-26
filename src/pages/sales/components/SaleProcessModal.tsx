@@ -14,6 +14,7 @@ import {
 import { zSalePaymentRequestWritable } from '../../../client/zod.gen';
 import type { Sale, SalePaymentRequestWritable, SaleRequestWritable } from '../../../client/types.gen';
 import { usePaymentCalculations, type PaymentFormValues } from '../../accounts/hooks/usePaymentCalculations';
+import PaymentConfirmation from '../../accounts/components/PaymentConfirmation';
 import PaymentFormFields from '../../accounts/components/PaymentFormFields';
 import Modal from '../../../components/ui/Modal';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
@@ -68,7 +69,9 @@ export default function SaleProcessModal({
 
   const { handleSubmit, formState: { isSubmitting } } = form;
   const calculations = usePaymentCalculations(form, totalAmount);
-  const { currency, adjustmentType } = calculations;
+  const { currency, adjustmentType, rates } = calculations;
+  // Values waiting for the user to confirm the amount; null while editing.
+  const [toConfirm, setToConfirm] = useState<PaymentFormValues | null>(null);
 
   // Mutations
   const createSaleMutation = useMutation({
@@ -176,6 +179,21 @@ export default function SaleProcessModal({
         title="Finalizar Venta"
         maxWidth="max-w-2xl"
       >
+        {toConfirm ? (
+          <PaymentConfirmation
+            values={{
+              ...toConfirm,
+              discount: (currency === 'USD' && adjustmentType !== 'off') ? toConfirm.discount : '0.00',
+            }}
+            pendingUsd={totalAmount}
+            bcvRate={parseFloat(rates?.bcv_rate ?? '0')}
+            type="sale"
+            isPending={isSubmitting || createSaleMutation.isPending || salePaymentMutation.isPending}
+            onBack={() => setToConfirm(null)}
+            onConfirm={() => handleRegisterAndPay(toConfirm)}
+            confirmLabel="Sí, registrar y cobrar"
+          />
+        ) : (
         <div className="space-y-6">
           <PaymentFormFields 
             form={form} 
@@ -199,7 +217,7 @@ export default function SaleProcessModal({
             {/* Register and Pay - Right */}
             <button
               type="button"
-              onClick={handleSubmit(handleRegisterAndPay)}
+              onClick={handleSubmit((data) => setToConfirm(data))}
               disabled={isSubmitting || createSaleMutation.isPending || salePaymentMutation.isPending}
               className="px-4 py-3 bg-green-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-green-200 hover:bg-green-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -223,6 +241,7 @@ export default function SaleProcessModal({
             </button>
           </div>
         </div>
+        )}
       </Modal>
 
       {/* Confirmation for Pay Later */}

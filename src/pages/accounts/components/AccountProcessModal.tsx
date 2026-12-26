@@ -16,6 +16,7 @@ import { zAccountPaymentRequestWritable } from '../../../client/zod.gen';
 import type { AccountPaymentRequestWritable, AccountRequestWritable } from '../../../client/types.gen';
 import { usePaymentCalculations, type PaymentFormValues } from '../hooks/usePaymentCalculations';
 import PaymentFormFields from './PaymentFormFields';
+import PaymentConfirmation from './PaymentConfirmation';
 import Modal from '../../../components/ui/Modal';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 
@@ -68,6 +69,8 @@ export default function AccountProcessModal({
 
   const { handleSubmit, formState: { isSubmitting } } = form;
   const calculations = usePaymentCalculations(form, totalAmount);
+  // Values waiting for the user to confirm the amount; null while editing.
+  const [toConfirm, setToConfirm] = useState<PaymentFormValues | null>(null);
   
   // Mutations
   const createAccountMutation = useMutation({
@@ -192,6 +195,18 @@ export default function AccountProcessModal({
         title="Finalizar Compra"
         maxWidth="max-w-2xl"
       >
+        {toConfirm ? (
+          <PaymentConfirmation
+            values={{ ...toConfirm, discount: '0.00' }}
+            pendingUsd={totalAmount}
+            bcvRate={parseFloat(calculations.rates?.bcv_rate ?? '0')}
+            type="account"
+            isPending={isSubmitting || createAccountMutation.isPending || accountPaymentMutation.isPending}
+            onBack={() => setToConfirm(null)}
+            onConfirm={() => handleRegisterAndPay(toConfirm)}
+            confirmLabel="Sí, registrar y pagar"
+          />
+        ) : (
         <div className="space-y-6">
           <PaymentFormFields 
             form={form} 
@@ -215,7 +230,7 @@ export default function AccountProcessModal({
             {/* Register and Pay - Right */}
             <button
               type="button"
-              onClick={handleSubmit(handleRegisterAndPay)}
+              onClick={handleSubmit((data) => setToConfirm(data))}
               disabled={isSubmitting || createAccountMutation.isPending || accountPaymentMutation.isPending}
               className="px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
             >
@@ -239,6 +254,7 @@ export default function AccountProcessModal({
             </button>
           </div>
         </div>
+        )}
       </Modal>
 
       {/* Confirmation for Pay Later */}

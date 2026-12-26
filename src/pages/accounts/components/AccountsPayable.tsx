@@ -2,12 +2,13 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { v1AccountsListInfiniteOptions } from '../../../client/@tanstack/react-query.gen';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { CreditCard, AlertCircle, Calendar, Hash, User, Loader2 } from 'lucide-react';
+import { CreditCard, AlertCircle, Calendar, Hash, User, Loader2, Undo2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import Modal from '../../../components/ui/Modal';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 import PaymentForm from './PaymentForm';
+import AccountPaymentsPanel from '../../../components/payments/AccountPaymentsPanel';
 import type { AccountList } from '../../../client/types.gen';
 import { useBranch } from '../../../context/BranchContext';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
@@ -27,6 +28,8 @@ export default function AccountsPayable() {
   const [selectedAccount, setSelectedAccount] = useState<AccountList | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isConfirmCloseOpen, setIsConfirmCloseOpen] = useState(false);
+  // Purchase whose payments are open, to review or undo one.
+  const [paymentsAccount, setPaymentsAccount] = useState<AccountList | null>(null);
   const isMobile = useMediaQuery('(max-width: 768px)');
   const { ref, inView } = useInView();
 
@@ -143,7 +146,16 @@ export default function AccountsPayable() {
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className={cn('mt-4', paid !== 0 && 'grid grid-cols-2 gap-2')}>
+                    {paid !== 0 && (
+                      <button
+                        onClick={() => setPaymentsAccount(account)}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2.5 text-sm font-bold text-red-700 active:bg-red-50"
+                      >
+                        <Undo2 className="h-4 w-4" aria-hidden="true" />
+                        Pagos · Devolver
+                      </button>
+                    )}
                     <button
                       onClick={() => handlePayClick(account)}
                       className="w-full flex items-center justify-center px-4 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors shadow-md shadow-blue-100"
@@ -212,7 +224,16 @@ export default function AccountsPayable() {
                         {account.payment_status === 'PARTIALLY_PAID' ? 'Parcial' : 'Pendiente'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                      {paid !== 0 && (
+                        <button
+                          onClick={() => setPaymentsAccount(account)}
+                          className="inline-flex items-center px-3 py-1 text-xs font-medium rounded-md text-red-700 bg-red-50 hover:bg-red-100 cursor-pointer"
+                        >
+                          <Undo2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                          Pagos · Devolver
+                        </button>
+                      )}
                       <button 
                         onClick={() => handlePayClick(account)}
                         className="inline-flex items-center px-3 py-1 border border-transparent text-xs font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
@@ -267,6 +288,20 @@ export default function AccountsPayable() {
             id={selectedAccount.id}
             pendingAmount={parseFloat(selectedAccount.total_amount_usd || '0') - parseFloat(selectedAccount.total_paid || '0')}
             onSuccess={() => setIsModalOpen(false)}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        isOpen={paymentsAccount !== null}
+        onClose={() => setPaymentsAccount(null)}
+        title={`Pagos de la Compra #${paymentsAccount?.seq_number ?? ''}`}
+      >
+        {paymentsAccount && (
+          <AccountPaymentsPanel
+            accountId={paymentsAccount.id}
+            seqNumber={paymentsAccount.seq_number}
+            totalUsd={parseFloat(paymentsAccount.total_amount_usd || '0')}
           />
         )}
       </Modal>

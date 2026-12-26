@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { v1AccountsRetrieveOptions, v1AccountsPaymentsListOptions } from '../../../client/@tanstack/react-query.gen';
+import { v1AccountsRetrieveOptions } from '../../../client/@tanstack/react-query.gen';
 import { useExchangeRates } from '../../../hooks/useExchangeRates';
-import { Package, User, Calendar, CreditCard, Receipt, Search, Info, Wallet, Download } from 'lucide-react';
+import { Package, User, Calendar, CreditCard, Receipt, Search, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Modal from '../../../components/ui/Modal';
-import type { AccountPayment } from '../../../client/types.gen';
+import AccountPaymentsPanel from '../../../components/payments/AccountPaymentsPanel';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { cn } from '../../../lib/utils';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -14,69 +14,6 @@ import { exportAccountToExcel } from '../../../utils/excelExport';
 
 interface AccountDetailProps {
   accountId: string;
-}
-
-function PaymentRow({ payment, isMobile }: { payment: AccountPayment, isMobile?: boolean }) {
-  // Exchange rate for payment usually is not stored in payment itself as ID? 
-  // Wait, AccountPayment type has exchange_rate: string | null. 
-  // In SalePayment it was ID but then resolved. 
-  // However, in SaleDetail it was:
-  /*
-  const { data: xrData } = useQuery({
-    ...v1ExchangeRatesRetrieveOptions({
-      path: { id: payment.exchange_rate as string }
-    }),
-    enabled: !!payment.exchange_rate
-  });
-  */
-  // I will assume the same logic applies if exchange_rate is an ID.
-  
-  // Note: AccountPayment does not have discount field currently based on types. 
-  
-  const totalUsd = parseFloat(payment.total_amount_usd);
-  const totalVes = parseFloat(payment.total_amount_ves);
-
-  if (isMobile) {
-    return (
-      <div className="p-4 bg-white border border-gray-100 rounded-2xl shadow-sm space-y-3">
-        <div className="flex justify-between items-start">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
-              <Wallet className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-gray-900">{payment.payment_method}</p>
-              <p className="text-[10px] text-gray-500">{format(new Date(payment.payment_date), "dd/MM/yyyy HH:mm")}</p>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-black text-blue-600">${totalUsd.toFixed(2)}</p>
-            <p className="text-[10px] text-gray-400">Bs. {totalVes.toLocaleString('es-VE', { minimumFractionDigits: 2 })}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <tr className="text-sm">
-      <td className="px-4 py-3 text-gray-600">
-        {format(new Date(payment.payment_date), "dd/MM/yyyy HH:mm")}
-      </td>
-      <td className="px-4 py-3 text-black-600">
-        {payment.currency}
-      </td>
-      <td className="px-4 py-3">
-        <span className="font-medium text-gray-900">{payment.payment_method}</span>
-      </td>
-      <td className="px-4 py-3 text-right text-gray-600 font-medium">
-        Bs. {totalVes.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-      </td>
-      <td className="px-4 py-3 text-right font-bold text-blue-600">
-        ${totalUsd.toFixed(2)}
-      </td>
-    </tr>
-  );
 }
 
 export default function AccountDetail({ accountId }: AccountDetailProps) {
@@ -87,12 +24,6 @@ export default function AccountDetail({ accountId }: AccountDetailProps) {
     path: { id: accountId }
   }));
 
-  const { data: payments, isLoading: isLoadingPayments } = useQuery({
-    ...v1AccountsPaymentsListOptions({
-      path: { account_id: accountId }
-    }),
-    enabled: showPaymentsModal
-  });
 
   const { rates } = useExchangeRates();
 
@@ -275,7 +206,7 @@ export default function AccountDetail({ accountId }: AccountDetailProps) {
                 className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl backdrop-blur-md transition-all flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border border-white/20"
               >
                 <Search className="h-3.5 w-3.5" />
-                Pagos Realizados
+                Pagos · Devolver
               </button>
             </div>
           </div>
@@ -325,69 +256,12 @@ export default function AccountDetail({ accountId }: AccountDetailProps) {
       <Modal
         isOpen={showPaymentsModal}
         onClose={() => setShowPaymentsModal(false)}
-        title={`Pagos de Cuenta #${account.seq_number}`}
+        title={`Pagos de la Compra #${account.seq_number}`}
         maxWidth="max-w-2xl"
       >
         <div className="space-y-6">
-          {isLoadingPayments ? (
-            <div className="flex flex-col items-center justify-center py-12 space-y-3">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              <p className="text-gray-500 text-sm">Validando historial de transacciones...</p>
-            </div>
-          ) : payments && payments.length > 0 ? (
-            <div className="space-y-4">
-              {isMobile ? (
-                <div className="space-y-3">
-                  {payments.map((payment) => (
-                    <PaymentRow key={payment.id} payment={payment} isMobile={true} />
-                  ))}
-                </div>
-              ) : (
-                <div className="overflow-hidden border border-gray-100 rounded-2xl shadow-sm">
-                  <table className="min-w-full divide-y divide-gray-100">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Fecha</th>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Moneda</th>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Método</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-widest">Monto (Bs)</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-widest">Monto (USD)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
-                      {payments.map((payment) => (
-                        <PaymentRow key={payment.id} payment={payment} />
-                      ))}
-                    </tbody>
-                    <tfoot className="bg-gray-50/50">
-                      <tr className="text-sm font-black">
-                        <td colSpan={3} className="px-4 py-4 text-right text-gray-500 uppercase text-[10px] tracking-widest">Consolidado Pagado</td>
-                        <td className="px-4 py-4 text-right text-gray-700">
-                          Bs. {payments.reduce((acc, p) => acc + parseFloat(p.total_amount_ves), 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-4 py-4 text-right text-emerald-600 text-lg">${parseFloat(account.total_paid).toFixed(2)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              )}
-              
-              {isMobile && (
-                <div className="bg-emerald-600 p-4 rounded-2xl text-white flex justify-between items-center shadow-lg shadow-emerald-50">
-                  <span className="text-xs font-black uppercase tracking-widest">Total Pagado</span>
-                  <span className="text-xl font-black">${parseFloat(account.total_paid).toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-              <div className="p-4 bg-gray-100 rounded-full mb-4">
-                <Info className="h-8 w-8 text-gray-400" />
-              </div>
-              <p className="text-gray-500 text-sm font-medium">No hay registros de pago para esta cuenta.</p>
-            </div>
-          )}
-          
+          <AccountPaymentsPanel accountId={accountId} seqNumber={account.seq_number} totalUsd={parseFloat(account.total_amount_usd || '0')} />
+
           <button
             onClick={() => setShowPaymentsModal(false)}
             className="w-full py-4 text-sm font-black text-gray-500 hover:text-gray-700 transition-colors uppercase tracking-widest"
