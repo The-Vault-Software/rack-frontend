@@ -280,6 +280,21 @@ export const AccountPaymentSchema = {
             type: 'string',
             format: 'date-time',
             readOnly: true
+        },
+        reverses: {
+            type: 'string',
+            format: 'uuid',
+            readOnly: true,
+            nullable: true
+        },
+        reversal_reason: {
+            type: 'string',
+            readOnly: true,
+            nullable: true
+        },
+        is_reversed: {
+            type: 'boolean',
+            readOnly: true
         }
     },
     required: [
@@ -287,8 +302,11 @@ export const AccountPaymentSchema = {
         'currency',
         'exchange_rate',
         'id',
+        'is_reversed',
         'payment_date',
         'payment_method',
+        'reversal_reason',
+        'reverses',
         'total_amount_usd',
         'total_amount_ves'
     ]
@@ -316,6 +334,55 @@ export const AccountPaymentRequestSchema = {
     required: [
         'currency',
         'payment_method'
+    ]
+} as const;
+
+export const AccountPaymentReversalResultSchema = {
+    type: 'object',
+    description: 'Created reversal rows plus the recomputed purchase state.',
+    properties: {
+        reversals: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/AccountPayment'
+            },
+            readOnly: true
+        },
+        affected_accounts: {
+            type: 'array',
+            items: {
+                $ref: '#/components/schemas/AffectedAccount'
+            },
+            readOnly: true
+        }
+    },
+    required: [
+        'affected_accounts',
+        'reversals'
+    ]
+} as const;
+
+export const AccountPaymentReverseRequestSchema = {
+    type: 'object',
+    description: 'Write payload for ``POST /v1/account-payments/reverse/``.',
+    properties: {
+        payment_ids: {
+            type: 'array',
+            items: {
+                type: 'string',
+                minLength: 1
+            },
+            description: 'IDs of the purchase payments to reverse, at most 100. Applied all-or-nothing.',
+            maxItems: 100
+        },
+        reason: {
+            type: 'string',
+            description: 'Optional note stored on every compensating payment created.',
+            maxLength: 255
+        }
+    },
+    required: [
+        'payment_ids'
     ]
 } as const;
 
@@ -453,6 +520,32 @@ export const AdminCompanyLicenseSchema = {
         'name',
         'rif',
         'status'
+    ]
+} as const;
+
+export const AffectedAccountSchema = {
+    type: 'object',
+    description: 'Recomputed state of a purchase touched by a reversal.',
+    properties: {
+        account_id: {
+            type: 'string',
+            readOnly: true
+        },
+        payment_status: {
+            type: 'string',
+            readOnly: true
+        },
+        total_paid: {
+            type: 'string',
+            format: 'decimal',
+            pattern: '^-?\\d{0,10}(?:\\.\\d{0,2})?$',
+            readOnly: true
+        }
+    },
+    required: [
+        'account_id',
+        'payment_status',
+        'total_paid'
     ]
 } as const;
 
@@ -3835,6 +3928,11 @@ export const AccountPaymentRequestWritableSchema = {
         'currency',
         'payment_method'
     ]
+} as const;
+
+export const AccountPaymentReversalResultWritableSchema = {
+    type: 'object',
+    description: 'Created reversal rows plus the recomputed purchase state.'
 } as const;
 
 export const AccountRequestWritableSchema = {

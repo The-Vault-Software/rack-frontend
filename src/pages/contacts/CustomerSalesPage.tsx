@@ -236,15 +236,17 @@ export default function CustomerSalesPage() {
 
         <AnimatePresence>
           {customer && (
-            <div className="flex flex-col items-end gap-2">
-              <div className="flex gap-2">
+            <div className="flex flex-col items-stretch gap-2 sm:items-end">
+              {/* Phone: three equal columns (icon over label) so none of the
+                  buttons is pushed off the left edge, even with large text. */}
+              <div className="grid grid-cols-3 gap-2 sm:flex">
                  <motion.button
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   disabled={pendingSalesCount === 0}
                   onClick={() => setIsPaymentModalOpen(true)}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 text-white rounded-lg shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed",
+                    "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-center sm:min-h-0 sm:flex-row sm:gap-2 sm:px-4 text-white rounded-lg shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed",
                     pendingSalesCount === 0
                       ? "bg-gray-400 shadow-gray-200" 
                       : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
@@ -260,7 +262,7 @@ export default function CustomerSalesPage() {
                   onClick={() => setIsReverseModalOpen(true)}
                   aria-label="Devolver un pago registrado de este cliente"
                   title="Devolver un pago registrado de este cliente"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-red-200 bg-white text-red-700 shadow-sm transition-all active:scale-95 hover:bg-red-50"
+                  className="flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-center sm:min-h-0 sm:flex-row sm:gap-2 sm:px-4 rounded-lg border border-red-200 bg-white text-red-700 shadow-sm transition-all active:scale-95 hover:bg-red-50"
                 >
                   <Undo2 className="h-5 w-5" />
                   <span className="font-semibold text-sm">Devolver Pago</span>
@@ -279,7 +281,7 @@ export default function CustomerSalesPage() {
                       : "Enviar resumen de deuda por WhatsApp"
                   }
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2 text-white rounded-lg shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed",
+                    "flex min-h-14 flex-col items-center justify-center gap-1 px-2 py-2 text-center sm:min-h-0 sm:flex-row sm:gap-2 sm:px-4 text-white rounded-lg shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed",
                     (!customer.phone || pendingSalesCount === 0)
                       ? "bg-gray-400 shadow-gray-200" 
                       : "bg-green-500 hover:bg-green-600 shadow-green-200",

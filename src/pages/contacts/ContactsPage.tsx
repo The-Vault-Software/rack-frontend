@@ -266,7 +266,8 @@ export default function ContactsPage() {
                             <button 
                               onClick={() => navigate(`/contacts/customers/${customer.id}/sales`)}
                               className="text-yellow-600 hover:text-yellow-900 mr-4 cursor-pointer"
-                              title="Ver Historial"
+                              title="Historial y pagos"
+                              aria-label="Historial y pagos"
                             >
                               <History className="h-4 w-4" />
                             </button>
@@ -349,7 +350,8 @@ export default function ContactsPage() {
                             <button 
                               onClick={() => navigate(`/contacts/providers/${provider.id}/accounts`)}
                               className="text-yellow-600 hover:text-yellow-900 mr-4 cursor-pointer"
-                              title="Ver Historial"
+                              title="Compras y pagos"
+                              aria-label="Compras y pagos"
                             >
                               <History className="h-4 w-4" />
                             </button>

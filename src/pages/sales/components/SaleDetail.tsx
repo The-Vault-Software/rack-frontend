@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { v1SalesRetrieveOptions, v1SalesPaymentsListOptions, v1ExchangeRatesRetrieveOptions, v1ProductListOptions } from '../../../client/@tanstack/react-query.gen';
+import { v1SalesRetrieveOptions, v1ProductListOptions } from '../../../client/@tanstack/react-query.gen';
 import { useExchangeRates } from '../../../hooks/useExchangeRates';
-import { Package, User, Calendar, CreditCard, Receipt, Search, Info, Wallet, Download } from 'lucide-react';
+import { Package, User, Calendar, CreditCard, Receipt, Search, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Modal from '../../../components/ui/Modal';
-import type { SalePayment, ProductMaster } from '../../../client/types.gen';
+import SalePaymentsPanel from '../../../components/payments/SalePaymentsPanel';
+import type { ProductMaster } from '../../../client/types.gen';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { cn } from '../../../lib/utils';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
@@ -14,97 +15,6 @@ import { exportSaleToExcel } from '../../../utils/excelExport';
 
 interface SaleDetailProps {
   saleId: string;
-}
-
-function PaymentRow({ payment, isMobile }: { payment: SalePayment, isMobile?: boolean }) {
-  const { data: xrData } = useQuery({
-    ...v1ExchangeRatesRetrieveOptions({
-      path: { id: payment.exchange_rate as string }
-    }),
-    enabled: !!payment.exchange_rate
-  });
-
-  const xr = xrData as { bcv_rate: string; parallel_rate: string } | undefined;
-  const discount = parseFloat(payment.discount || '0');
-  const totalUsd = parseFloat(payment.total_amount_usd) * (1 - discount / 100);
-  const totalVes = parseFloat(payment.total_amount_ves) * (1 - discount / 100);
-
-  if (isMobile) {
-    return (
-      <div className="p-4 bg-white border border-gray-100 rounded-2xl shadow-sm space-y-3">
-        <div className="flex justify-between items-start">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
-              <Wallet className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-gray-900">{payment.payment_method}</p>
-              <p className="text-[10px] text-gray-500">{format(new Date(payment.payment_date), "dd/MM/yyyy HH:mm")}</p>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-sm font-black text-blue-600">${totalUsd.toFixed(2)}</p>
-            <p className="text-[10px] text-gray-400">Bs. {totalVes.toLocaleString('es-VE', { minimumFractionDigits: 2 })}</p>
-          </div>
-        </div>
-        
-        {discount > 0 && (
-          <div className="flex justify-between items-center px-3 py-1.5 bg-green-50 rounded-lg">
-            <span className="text-[10px] font-bold text-green-700 uppercase">Descuento</span>
-            <span className="text-[10px] font-black text-green-700">-{discount}%</span>
-          </div>
-        )}
-
-        {xr && (
-          <div className="flex gap-4 text-[10px] font-medium text-gray-400 border-t pt-2">
-            <span>BCV: {parseFloat(xr.bcv_rate).toFixed(2)}</span>
-            <span>PAR: {parseFloat(xr.parallel_rate).toFixed(2)}</span>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <tr className="text-sm">
-      <td className="px-4 py-3 text-gray-600">
-        {format(new Date(payment.payment_date), "dd/MM/yyyy HH:mm")}
-      </td>
-      <td className="px-4 py-3 text-black-600">
-        {payment.currency}
-      </td>
-      <td className="px-4 py-3">
-        <span className="font-medium text-gray-900">{payment.payment_method}</span>
-        <div className="text-[10px] text-gray-400 font-mono mt-0.5">
-          {payment.currency} @ {xr ? (
-            <span className="flex gap-1.5">
-              <span title="Tasa BCV" className="text-blue-600/70">BCV: {parseFloat(xr.bcv_rate).toFixed(2)}</span>
-              <span className="text-gray-300">|</span>
-              <span title="Tasa Paralelo" className="text-purple-600/70">PAR: {parseFloat(xr.parallel_rate).toFixed(2)}</span>
-            </span>
-          ) : payment.exchange_rate ? 'Cargando tasa...' : '-'}
-        </div>
-      </td>
-      <td className="px-4 py-3 text-right">
-        {discount !== 0 ? (
-          <div className="flex flex-col items-end">
-            <span className="text-blue-500 font-bold">%{discount.toFixed(2)}</span>
-            <span className="text-[10px] text-gray-400 font-medium italic">
-              -${(parseFloat(payment.total_amount_usd) * (discount / 100)).toFixed(2)}
-            </span>
-          </div>
-        ) : (
-          <span className="text-gray-400">-</span>
-        )}
-      </td>
-      <td className="px-4 py-3 text-right text-gray-600 font-medium">
-        Bs. {totalVes.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-      </td>
-      <td className="px-4 py-3 text-right font-bold text-blue-600">
-        ${totalUsd.toFixed(2)}
-      </td>
-    </tr>
-  );
 }
 
 export default function SaleDetail({ saleId }: SaleDetailProps) {
@@ -116,12 +26,6 @@ export default function SaleDetail({ saleId }: SaleDetailProps) {
     path: { id: saleId }
   }));
 
-  const { data: payments, isLoading: isLoadingPayments } = useQuery({
-    ...v1SalesPaymentsListOptions({
-      path: { sale_id: saleId }
-    }),
-    enabled: showPaymentsModal
-  });
 
   const { rates } = useExchangeRates();
 
@@ -317,7 +221,7 @@ export default function SaleDetail({ saleId }: SaleDetailProps) {
                 className="px-4 py-2 cursor-pointer bg-white/10 hover:bg-white/20 text-white rounded-xl backdrop-blur-md transition-all flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border border-white/20"
               >
                 <Search className="h-3.5 w-3.5" />
-                Pagos Recibidos
+                Pagos · Devolver
               </button>
             </div>
           </div>
@@ -371,74 +275,8 @@ export default function SaleDetail({ saleId }: SaleDetailProps) {
         maxWidth="max-w-2xl"
       >
         <div className="space-y-6">
-          {isLoadingPayments ? (
-            <div className="flex flex-col items-center justify-center py-12 space-y-3">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-              <p className="text-gray-500 text-sm">Validando historial de transacciones...</p>
-            </div>
-          ) : payments && payments.length > 0 ? (
-            <div className="space-y-4">
-              {isMobile ? (
-                <div className="space-y-3">
-                  {payments.map((payment) => (
-                    <PaymentRow key={payment.id} payment={payment} isMobile={true} />
-                  ))}
-                </div>
-              ) : (
-                <div className="overflow-hidden border border-gray-100 rounded-2xl shadow-sm">
-                  <table className="min-w-full divide-y divide-gray-100">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Fecha</th>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Moneda</th>
-                        <th className="px-4 py-3 text-left text-[10px] font-bold text-gray-500 uppercase tracking-widest">Método</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-widest">Desc.</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-widest">Monto (Bs)</th>
-                        <th className="px-4 py-3 text-right text-[10px] font-bold text-gray-500 uppercase tracking-widest">Monto (USD)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
-                      {payments.map((payment) => (
-                        <PaymentRow key={payment.id} payment={payment} />
-                      ))}
-                    </tbody>
-                    <tfoot className="bg-gray-50/50">
-                      <tr className="text-sm font-black">
-                        <td colSpan={3} className="px-4 py-4 text-right text-gray-500 uppercase text-[10px] tracking-widest">Consolidado Pagado</td>
-                        <td className="px-4 py-4 text-right">
-                          <div className="flex flex-col items-end">
-                            <span className="text-[9px] text-gray-400 font-bold uppercase">Total Desc:</span>
-                            <span className="text-blue-500">
-                              -${payments.reduce((acc, p) => acc + (parseFloat(p.total_amount_usd) * parseFloat(p.discount || '0') / 100), 0).toFixed(2)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-right text-gray-700">
-                          Bs. {payments.reduce((acc, p) => acc + (parseFloat(p.total_amount_ves) * (1 - parseFloat(p.discount || '0') / 100)), 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-4 py-4 text-right text-emerald-600 text-lg">${parseFloat(sale.total_paid).toFixed(2)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              )}
-              
-              {isMobile && (
-                <div className="bg-emerald-600 p-4 rounded-2xl text-white flex justify-between items-center shadow-lg shadow-emerald-50">
-                  <span className="text-xs font-black uppercase tracking-widest">Total Cobrado</span>
-                  <span className="text-xl font-black">${parseFloat(sale.total_paid).toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-16 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-              <div className="p-4 bg-gray-100 rounded-full mb-4">
-                <Info className="h-8 w-8 text-gray-400" />
-              </div>
-              <p className="text-gray-500 text-sm font-medium">No hay registros de pago para esta venta.</p>
-            </div>
-          )}
-          
+          <SalePaymentsPanel saleId={saleId} seqNumber={sale.seq_number} customerId={sale.customer} totalUsd={parseFloat(sale.total_amount_usd || '0')} />
+
           <button
             onClick={() => setShowPaymentsModal(false)}
             className="w-full py-4 text-sm font-black text-gray-500 hover:text-gray-700 transition-colors uppercase tracking-widest cursor-pointer"

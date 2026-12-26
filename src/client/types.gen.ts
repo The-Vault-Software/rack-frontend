@@ -85,6 +85,9 @@ export type AccountPayment = {
     readonly total_amount_ves: string;
     readonly exchange_rate: string | null;
     readonly created_at: string;
+    readonly reverses: string | null;
+    readonly reversal_reason: string | null;
+    readonly is_reversed: boolean;
 };
 
 /**
@@ -95,6 +98,28 @@ export type AccountPaymentRequest = {
     currency: string;
     payment_method: string;
     REF?: string | null;
+};
+
+/**
+ * Created reversal rows plus the recomputed purchase state.
+ */
+export type AccountPaymentReversalResult = {
+    readonly reversals: Array<AccountPayment>;
+    readonly affected_accounts: Array<AffectedAccount>;
+};
+
+/**
+ * Write payload for ``POST /v1/account-payments/reverse/``.
+ */
+export type AccountPaymentReverseRequest = {
+    /**
+     * IDs of the purchase payments to reverse, at most 100. Applied all-or-nothing.
+     */
+    payment_ids: Array<string>;
+    /**
+     * Optional note stored on every compensating payment created.
+     */
+    reason?: string;
 };
 
 /**
@@ -143,6 +168,15 @@ export type AdminCompanyLicense = {
     readonly rif: string | null;
     readonly license_date: string;
     readonly status: string;
+};
+
+/**
+ * Recomputed state of a purchase touched by a reversal.
+ */
+export type AffectedAccount = {
+    readonly account_id: string;
+    readonly payment_status: string;
+    readonly total_paid: string;
 };
 
 /**
@@ -1197,6 +1231,13 @@ export type AccountPaymentRequestWritable = {
 };
 
 /**
+ * Created reversal rows plus the recomputed purchase state.
+ */
+export type AccountPaymentReversalResultWritable = {
+    [key: string]: unknown;
+};
+
+/**
  * Main serializer for creating and viewing accounts (purchases).
  * Supports nested creation of account details.
  * Increases stock when account is created.
@@ -1533,6 +1574,30 @@ export type SaleRequestWritable = {
         [key: string]: unknown;
     }>;
 };
+
+export type V1AccountPaymentsReverseCreateData = {
+    body: AccountPaymentReverseRequest;
+    path?: never;
+    query?: never;
+    url: '/v1/account-payments/reverse/';
+};
+
+export type V1AccountPaymentsReverseCreateErrors = {
+    /**
+     * Algún pago ya fue devuelto, o es una devolución.
+     */
+    400: unknown;
+    /**
+     * Algún pago no existe o no pertenece a la compañía.
+     */
+    404: unknown;
+};
+
+export type V1AccountPaymentsReverseCreateResponses = {
+    201: AccountPaymentReversalResult;
+};
+
+export type V1AccountPaymentsReverseCreateResponse = V1AccountPaymentsReverseCreateResponses[keyof V1AccountPaymentsReverseCreateResponses];
 
 export type V1AccountsListData = {
     body?: never;
