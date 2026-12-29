@@ -3,10 +3,11 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { v1SalesListInfiniteOptions } from '../../../client/@tanstack/react-query.gen';
 import { useBranch } from '../../../context/BranchContext';
 import { useInView } from 'react-intersection-observer';
-import { Trash2, Calendar, User, DollarSign, Eye, HandCoins, Hash } from 'lucide-react';
+import { Trash2, Calendar, User, DollarSign, Eye, HandCoins, Hash, Undo2 } from 'lucide-react';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 import Modal from '../../../components/ui/Modal';
 import SaleDetail from './SaleDetail';
+import SalePaymentsPanel from '../../../components/payments/SalePaymentsPanel';
 import PaymentForm from '../../accounts/components/PaymentForm';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -26,6 +27,8 @@ export default function SalesHistory({ customerId }: { customerId?: string }) {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isConfirmCloseOpen, setIsConfirmCloseOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Payments open to review or undo one.
+  const [paymentsSale, setPaymentsSale] = useState<SaleList | null>(null);
   const [saleToDelete, setSaleToDelete] = useState<SaleList | null>(null);
 
   const queryClient = useQueryClient();
@@ -158,6 +161,7 @@ export default function SalesHistory({ customerId }: { customerId?: string }) {
           onViewDetail={handleViewDetail}
           onCollectPayment={handleCollectPayment}
           onDelete={handleDeleteClick}
+          onViewPayments={setPaymentsSale}
         />
       ) : (
         <table className="min-w-full divide-y divide-gray-200">
@@ -240,6 +244,16 @@ export default function SalesHistory({ customerId }: { customerId?: string }) {
                       <HandCoins className="h-4 w-4" />
                     </button>
                   )}
+                  {parseFloat(sale.total_paid || '0') !== 0 && (
+                    <button
+                      onClick={() => setPaymentsSale(sale)}
+                      className="text-red-700 hover:text-red-900 bg-red-50 p-2 rounded-full transition-colors cursor-pointer"
+                      title="Pagos · Devolver"
+                      aria-label="Pagos · Devolver"
+                    >
+                      <Undo2 className="h-4 w-4" />
+                    </button>
+                  )}
                   <button 
                     onClick={() => handleViewDetail(sale.id)}
                     className="text-blue-600 hover:text-blue-900 bg-blue-50 p-2 rounded-full transition-colors cursor-pointer"
@@ -274,6 +288,21 @@ export default function SalesHistory({ customerId }: { customerId?: string }) {
           <span className="text-gray-400 text-sm italic">No hay más ventas para mostrar.</span>
         ) : null}
       </div>
+
+      <Modal
+        isOpen={paymentsSale !== null}
+        onClose={() => setPaymentsSale(null)}
+        title={`Pagos de Venta #${paymentsSale?.seq_number ?? ''}`}
+      >
+        {paymentsSale && (
+          <SalePaymentsPanel
+            saleId={paymentsSale.id}
+            seqNumber={paymentsSale.seq_number}
+            customerId={paymentsSale.customer}
+            totalUsd={parseFloat(paymentsSale.total_amount_usd || '0')}
+          />
+        )}
+      </Modal>
 
       <Modal
         isOpen={isDetailModalOpen}

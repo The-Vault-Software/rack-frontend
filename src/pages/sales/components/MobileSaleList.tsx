@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Trash2, Eye, HandCoins, Calendar, Hash, User, DollarSign } from 'lucide-react';
+import { Trash2, Eye, HandCoins, Calendar, Hash, User, DollarSign, Undo2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { SaleList } from '../../../client/types.gen';
@@ -10,6 +10,8 @@ interface MobileSaleListProps {
   onViewDetail: (id: string) => void;
   onCollectPayment: (sale: SaleList) => void;
   onDelete: (sale: SaleList) => void;
+  /** Opens the sale's payments, where one can be reversed. */
+  onViewPayments?: (sale: SaleList) => void;
 }
 
 const MobileSaleList: React.FC<MobileSaleListProps> = ({
@@ -17,6 +19,7 @@ const MobileSaleList: React.FC<MobileSaleListProps> = ({
   onViewDetail,
   onCollectPayment,
   onDelete,
+  onViewPayments,
 }) => {
   if (sales.length === 0) {
     return (
@@ -85,6 +88,15 @@ const MobileSaleList: React.FC<MobileSaleListProps> = ({
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Eliminar
+                </button>
+              )}
+              {onViewPayments && parseFloat(sale.total_paid || '0') !== 0 && (
+                <button
+                  onClick={() => onViewPayments(sale)}
+                  className="flex-1 min-w-[140px] flex items-center justify-center px-3 py-2 text-sm font-semibold text-red-700 bg-white rounded-xl hover:bg-red-50 active:bg-red-100 transition-colors border border-red-200"
+                >
+                  <Undo2 className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Pagos · Devolver
                 </button>
               )}
               {sale.payment_status !== 'PAID' && (

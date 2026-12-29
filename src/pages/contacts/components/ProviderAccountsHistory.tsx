@@ -157,6 +157,7 @@ export default function ProviderAccountsHistory({ providerId }: ProviderAccounts
           onPay={handlePayClick}
           onViewDetail={handleViewDetail}
           onDelete={handleDeleteClick}
+          onViewPayments={setPaymentsAccount}
         />
       ) : (
         <table className="min-w-full divide-y divide-gray-200">
