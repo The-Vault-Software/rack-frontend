@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Trash2, CreditCard, Calendar, Hash, User, AlertCircle, Eye } from 'lucide-react';
+import { Trash2, CreditCard, Calendar, Hash, User, AlertCircle, Eye, Undo2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { AccountList } from '../../../client/types.gen';
@@ -10,6 +10,8 @@ interface MobileAccountListProps {
   onPay: (account: AccountList) => void;
   onViewDetail: (id: string) => void;
   onDelete: (account: AccountList) => void;
+  /** Opens the purchase's payments, where one can be reversed. */
+  onViewPayments?: (account: AccountList) => void;
 }
 
 const MobileAccountList: React.FC<MobileAccountListProps> = ({
@@ -17,6 +19,7 @@ const MobileAccountList: React.FC<MobileAccountListProps> = ({
   onPay,
   onViewDetail,
   onDelete,
+  onViewPayments,
 }) => {
   if (accounts.length === 0) {
     return (
@@ -92,6 +95,15 @@ const MobileAccountList: React.FC<MobileAccountListProps> = ({
                       Eliminar
                     </button>
                   )}
+                  {onViewPayments && parseFloat(account.total_paid || '0') !== 0 && (
+                    <button
+                      onClick={() => onViewPayments(account)}
+                      className="flex-1 min-w-[140px] flex items-center justify-center px-4 py-2 text-sm font-bold text-red-700 bg-white rounded-xl hover:bg-red-50 active:bg-red-100 transition-colors border border-red-200 cursor-pointer"
+                    >
+                      <Undo2 className="h-4 w-4 mr-2" aria-hidden="true" />
+                      Pagos · Devolver
+                    </button>
+                  )}
                   {account.payment_status !== 'PAID' && (
                     <button
                       onClick={() => onPay(account)}
@@ -105,6 +117,7 @@ const MobileAccountList: React.FC<MobileAccountListProps> = ({
                     onClick={() => onViewDetail(account.id)}
                     className="flex-none flex items-center justify-center p-2 text-gray-500 bg-gray-50 rounded-xl hover:bg-gray-100 active:bg-gray-200 transition-colors border border-gray-100 cursor-pointer"
                     title="Ver detalle"
+                    aria-label="Ver detalle"
                   >
                     <Eye className="h-5 w-5" />
                   </button>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { v1SalesRetrieveOptions, v1ProductListOptions } from '../../../client/@tanstack/react-query.gen';
 import { useExchangeRates } from '../../../hooks/useExchangeRates';
-import { Package, User, Calendar, CreditCard, Receipt, Search, Download } from 'lucide-react';
+import { Package, User, Calendar, CreditCard, Receipt, Download, Undo2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Modal from '../../../components/ui/Modal';
@@ -216,13 +216,6 @@ export default function SaleDetail({ saleId }: SaleDetailProps) {
                   </div>
                 </MenuItems>
               </Menu>
-              <button
-                onClick={() => setShowPaymentsModal(true)}
-                className="px-4 py-2 cursor-pointer bg-white/10 hover:bg-white/20 text-white rounded-xl backdrop-blur-md transition-all flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border border-white/20"
-              >
-                <Search className="h-3.5 w-3.5" />
-                Pagos · Devolver
-              </button>
             </div>
           </div>
           
@@ -266,6 +259,17 @@ export default function SaleDetail({ saleId }: SaleDetailProps) {
           </div>
         </div>
       </div>
+
+      {/* Its own full-width row: squeezed next to "Exportar" it was cut off
+          at the card's edge on phones, and nobody could find it. */}
+      <button
+        type="button"
+        onClick={() => setShowPaymentsModal(true)}
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-red-200 bg-white px-4 py-3 text-base font-bold text-red-700 hover:bg-red-50 cursor-pointer"
+      >
+        <Undo2 className="h-5 w-5" aria-hidden="true" />
+        Ver pagos / Devolver un pago
+      </button>
 
       {/* Payments Detail Modal */}
       <Modal

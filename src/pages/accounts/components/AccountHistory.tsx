@@ -3,10 +3,11 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { v1AccountsListInfiniteOptions } from '../../../client/@tanstack/react-query.gen';
 import { useBranch } from '../../../context/BranchContext';
 import { useInView } from 'react-intersection-observer';
-import { Trash2, Calendar, User, DollarSign, Eye, HandCoins, Hash } from 'lucide-react';
+import { Trash2, Calendar, User, DollarSign, Eye, HandCoins, Hash, Undo2 } from 'lucide-react';
 import ActionConfirmationModal from '../../../components/ui/ActionConfirmationModal';
 import Modal from '../../../components/ui/Modal';
 import AccountDetail from './AccountDetail';
+import AccountPaymentsPanel from '../../../components/payments/AccountPaymentsPanel';
 import PaymentForm from '../../accounts/components/PaymentForm';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -26,6 +27,8 @@ export default function AccountHistory({ providerId }: { providerId?: string }) 
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isConfirmCloseOpen, setIsConfirmCloseOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  // Payments open to review or undo one.
+  const [paymentsAccount, setPaymentsAccount] = useState<AccountList | null>(null);
   const [accountToDelete, setAccountToDelete] = useState<AccountList | null>(null);
 
   const queryClient = useQueryClient();
@@ -156,6 +159,7 @@ export default function AccountHistory({ providerId }: { providerId?: string }) 
           onViewDetail={handleViewDetail}
           onPay={handlePayAccount}
           onDelete={handleDeleteClick}
+          onViewPayments={setPaymentsAccount}
         />
       ) : (
         <table className="min-w-full divide-y divide-gray-200">
@@ -238,6 +242,16 @@ export default function AccountHistory({ providerId }: { providerId?: string }) 
                       <HandCoins className="h-4 w-4" />
                     </button>
                   )}
+                  {parseFloat(account.total_paid || '0') !== 0 && (
+                    <button
+                      onClick={() => setPaymentsAccount(account)}
+                      className="text-red-700 hover:text-red-900 bg-red-50 p-2 rounded-full transition-colors cursor-pointer"
+                      title="Pagos · Devolver"
+                      aria-label="Pagos · Devolver"
+                    >
+                      <Undo2 className="h-4 w-4" />
+                    </button>
+                  )}
                   <button 
                     onClick={() => handleViewDetail(account.id)}
                     className="text-blue-600 hover:text-blue-900 bg-blue-50 p-2 rounded-full transition-colors cursor-pointer"
@@ -272,6 +286,20 @@ export default function AccountHistory({ providerId }: { providerId?: string }) 
           <span className="text-gray-400 text-sm italic">No hay más cuentas para mostrar.</span>
         ) : null}
       </div>
+
+      <Modal
+        isOpen={paymentsAccount !== null}
+        onClose={() => setPaymentsAccount(null)}
+        title={`Pagos de la Compra #${paymentsAccount?.seq_number ?? ''}`}
+      >
+        {paymentsAccount && (
+          <AccountPaymentsPanel
+            accountId={paymentsAccount.id}
+            seqNumber={paymentsAccount.seq_number}
+            totalUsd={parseFloat(paymentsAccount.total_amount_usd || '0')}
+          />
+        )}
+      </Modal>
 
       <Modal
         isOpen={isDetailModalOpen}
